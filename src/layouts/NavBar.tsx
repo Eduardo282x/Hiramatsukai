@@ -1,47 +1,47 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router";
-import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useLocation, useNavigate } from "react-router";
+import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export function NavBar() {
-    useEffect(() => {
-        const handleScroll = () => {
-        };
+const menuItems = [
+    { id: "home", label: "Inicio" },
+    { id: "karate", label: "Karatedo" },
+    { id: "kobudo", label: "Kobudo" },
+    { id: "kendoIaido", label: "Kendo Iaido" },
+    { id: "dojos", label: "Dojos" },
+];
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+export function NavBar() {
+    const navigate = useNavigate();
 
     const handleScroll = (id: string) => {
         const section = document.getElementById(id);
         if (section) {
-            section.scrollIntoView({ behavior: 'smooth' });
+            section.scrollIntoView({ behavior: "smooth" });
+            return;
         }
+
+        navigate("/");
+        window.setTimeout(() => {
+            document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+        }, 220);
     };
 
-    const menuItems = [
-        { id: "home", label: "Inicio" },
-        { id: "karate", label: "Karatedo" },
-        { id: "kobudo", label: "Kobudo" },
-        { id: "kendoIaido", label: "Kendo Iaido" },
-        { id: "dojos", label: "Dojos" },
-    ];
-
     return (
-
-        <div className={`text-white lg:text-black lg:bg-(--yellowColor) transition-all duration-300 py-2`}>
-
-            {/* DESKTOP MENU */}
-            <nav className="flex justify-around">
+        <div className="transition-all duration-300">
+            <nav aria-label="Secciones principales" className="mx-auto flex   items-center justify-center gap-1 px-4 py-1.5">
                 {menuItems.map((item) => (
                     <button
                         key={item.id}
+                        type="button"
                         onClick={() => handleScroll(item.id)}
-                        style={{ fontFamily: "Kavoon" }}
-                        className="text-xl cursor-pointer font-medium transition-colors hover:text-primary bg-transparent"
+                        className="group relative cursor-pointer rounded-full px-4 py-2 text-sm font-medium tracking-wide text-brand-ink/75 transition-colors duration-200 hover:bg-brand-blue/5 hover:text-brand-ink focus-visible:bg-brand-blue/5 focus-visible:text-brand-ink"
                     >
                         {item.label}
+                        <span
+                            aria-hidden="true"
+                            className="absolute inset-x-3 -bottom-0.5 h-0.5 origin-center scale-x-0 rounded-full bg-brand-copper transition-transform duration-300 group-hover:scale-x-100"
+                        />
                     </button>
                 ))}
             </nav>
@@ -50,7 +50,7 @@ export function NavBar() {
 }
 
 interface NavBarMobileProps {
-    goToScroll: (section: string) => void
+    goToScroll: (section: string) => void;
 }
 
 export function NavBarMobile({ goToScroll }: NavBarMobileProps) {
@@ -60,14 +60,14 @@ export function NavBarMobile({ goToScroll }: NavBarMobileProps) {
 
     useEffect(() => {
         const measure = () => {
-            const header = document.querySelector('header');
+            const header = document.querySelector("header");
             if (header) {
                 setHeaderHeight(header.offsetHeight);
             }
         };
         measure();
-        window.addEventListener('resize', measure);
-        return () => window.removeEventListener('resize', measure);
+        window.addEventListener("resize", measure);
+        return () => window.removeEventListener("resize", measure);
     }, []);
 
     useEffect(() => {
@@ -75,56 +75,41 @@ export function NavBarMobile({ goToScroll }: NavBarMobileProps) {
             setOpen(false);
         };
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setOpen(false);
+        };
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        window.addEventListener("keydown", handleKeyDown);
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+            window.removeEventListener("keydown", handleKeyDown);
+        };
     }, []);
 
-    const handleScroll = (id: string) => {
+    const handleSelect = (id: string) => {
         goToScroll(id);
         setOpen(false);
     };
 
-    const menuItems = [
-        { id: "home", label: "Inicio" },
-        { id: "karate", label: "Karatedo" },
-        { id: "kobudo", label: "Kobudo" },
-        { id: "kendoIaido", label: "Kendo Iaido" },
-        { id: "dojos", label: "Dojos" },
-    ];
-
     return (
-
-        <div className={`text-white lg:text-black lg:bg-(--yellowColor) transition-all duration-300 py-2`}>
-
-            {/* DESKTOP MENU */}
-            <nav className="hidden md:flex justify-around">
-                {menuItems.map((item) => (
-                    <button
-                        key={item.id}
-                        onClick={() => handleScroll(item.id)}
-                        style={{ fontFamily: "Kavoon" }}
-                        className="text-xl cursor-pointer font-medium transition-colors hover:text-primary bg-transparent"
-                    >
-                        {item.label}
-                    </button>
-                ))}
-            </nav>
-
-            {/* MOBILE BUTTON */}
-            <Button
-                variant="ghost"
-                size="lg"
-                onClick={() => setOpen(!open)}
-                className="lg:hidden transition-all duration-300 z-50"
+        <div>
+            <button
+                type="button"
+                onClick={() => setOpen((prev) => !prev)}
+                aria-expanded={open}
+                aria-controls="mobile-section-nav"
+                aria-label={open ? "Cerrar menú de secciones" : "Abrir menú de secciones"}
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-brand-wood/30 bg-brand-wood/5 text-brand-wood-deep transition-colors duration-200 hover:bg-brand-wood/10 focus-visible:border-brand-wood"
             >
-                <Menu className="h-6 w-6 size-4 text-white" />
-            </Button>
+                {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
 
-            {/* MOBILE MENU PANEL */}
             <AnimatePresence>
                 {open && !location.pathname.includes("/admin") && (
                     <motion.div
                         key="mobile-menu"
+                        id="mobile-section-nav"
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
@@ -132,14 +117,14 @@ export function NavBarMobile({ goToScroll }: NavBarMobileProps) {
                         className="fixed left-0 right-0 z-50"
                         style={{ top: headerHeight }}
                     >
-                        <div className="bg-(--yellowColor) shadow-lg">
-                            <div className="flex flex-col items-center space-y-4 py-4">
+                        <div className="rounded-b-3xl border-b border-white/10 bg-brand-blue-deep shadow-lift">
+                            <div className="mx-auto flex max-w-md flex-col gap-1 px-4 py-4">
                                 {menuItems.map((item) => (
                                     <button
                                         key={item.id}
-                                        onClick={() => handleScroll(item.id)}
-                                        style={{ fontFamily: "Kavoon" }}
-                                        className="text-xl cursor-pointer font-medium transition-colors hover:text-primary bg-transparent p-2 w-full text-center"
+                                        type="button"
+                                        onClick={() => handleSelect(item.id)}
+                                        className="cursor-pointer rounded-xl px-4 py-3 text-left text-base font-medium tracking-wide text-brand-washi/85 transition-colors duration-200 hover:bg-white/10 hover:text-white focus-visible:bg-white/10"
                                     >
                                         {item.label}
                                     </button>

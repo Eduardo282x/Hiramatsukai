@@ -18,8 +18,13 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "bg-black text-sm text-white rounded-lg font-bold !py-5 !px-7 cursor-pointer hover:bg-gray-800",
-        clickRed: "px-4 py-2 rounded-lg border-2 border-(--redColor) cursor-pointer hover:bg-(--redColor) hover:text-white transition-color",
+        glass: "border border-brand-chestnut/20 bg-brand-washi-card/75 text-brand-ink shadow-soft backdrop-blur-md hover:bg-brand-washi-card/95 hover:shadow-lift",
+        brand: "bg-brand-blue text-white shadow-soft hover:bg-brand-blue-dark hover:shadow-ember",
+        wood: "border border-brand-wood/35 bg-brand-wood/10 text-brand-wood-deep shadow-soft hover:bg-brand-wood/20",
+        gold: "border border-brand-wood/35 bg-brand-wood/10 text-brand-wood-deep shadow-soft hover:bg-brand-wood/20",
+        persimmon: "bg-brand-persimmon text-brand-sumi shadow-soft hover:bg-brand-persimmon-dark hover:text-white hover:shadow-ember",
+        link: "bg-transparent px-1 py-1 text-sm font-semibold text-brand-ink underline-offset-8 hover:text-brand-blue hover:underline",
+        clickRed: "px-4 py-2 rounded-lg border-2 border-(--redColor) cursor-pointer hover:bg-(--redColor) hover:text-white transition-colors",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
