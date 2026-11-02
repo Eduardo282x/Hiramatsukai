@@ -7,12 +7,9 @@ import {
   useReducedMotion,
   useSpring,
 } from "motion/react";
-import { ChevronDown, ArrowRight, Sparkles } from "lucide-react";
-const stats = [
-  { value: "1997", label: "Fundación en Okinawa" },
-  { value: "3", label: "Disciplinas tradicionales" },
-  { value: "∞", label: "Generaciones de legado" },
-];
+import { Sparkles } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDojos } from "@/hooks/useDojos";
 const floatingTags = [
   { label: "Karatedo · Goju-Ryu", position: "-left-2 top-20", delay: 0 },
   { label: "Kobudo · Matayoshi", position: "-right-3 top-1/3", delay: 1.4 },
@@ -20,6 +17,22 @@ const floatingTags = [
 ];
 export default function AboutUs() {
   const shouldReduceMotion = useReducedMotion();
+  const {
+    data: dojos = [],
+    isLoading: isLoadingDojos,
+    isError: isErrorDojos,
+  } = useDojos();
+
+  const stats: { value: string; label: string; loading?: boolean }[] = [
+    { value: "1997", label: "Fundación en Okinawa" },
+    { value: "3", label: "Disciplinas tradicionales" },
+    {
+      value: isLoadingDojos ? "" : isErrorDojos ? "—" : String(dojos.length),
+      label: "Dojos afiliados",
+      loading: isLoadingDojos,
+    },
+  ];
+
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const parallaxX = useSpring(pointerX, { stiffness: 60, damping: 16 });
@@ -113,23 +126,6 @@ export default function AboutUs() {
                 variant="brand"
                 className="group w-full rounded-full px-8 py-6 text-base shadow-gold sm:w-auto"
               >
-                
-                <a href="#karate">
-                  
-                  Comienza tu viaje
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </a>
-              </Button>{" "}
-              <Button
-                asChild
-                size="lg"
-                variant="glass"
-                className="w-full rounded-full border-brand-gold/50 bg-brand-sumi/20 px-8 py-6 text-base text-white backdrop-blur-md hover:border-brand-copper-light/60 hover:bg-brand-copper-light hover:text-brand-sumi sm:w-auto"
-              >
-                
                 <a href="#hiramatsukai">Conoce la organización</a>
               </Button>{" "}
             </div>{" "}
@@ -144,9 +140,13 @@ export default function AboutUs() {
                   className="glass-dark rounded-2xl px-3 py-4 text-center transition-all duration-300 hover:-translate-y-1 hover:border-brand-gold/40 lg:text-left"
                 >
                   {" "}
-                  <p className="font-serif text-2xl font-semibold text-brand-copper-light sm:text-3xl">
-                    {stat.value}
-                  </p>{" "}
+                  {stat.loading ? (
+                    <Skeleton className="mx-auto h-8 w-10 rounded-md bg-brand-washi/20 lg:mx-0" />
+                  ) : (
+                    <p className="font-serif text-2xl font-semibold text-brand-copper-light sm:text-3xl">
+                      {stat.value}
+                    </p>
+                  )}{" "}
                   <p className="mt-1 text-[10px] leading-tight tracking-wide text-brand-washi/65 sm:text-[11px]">
                     {" "}
                     {stat.label}{" "}
@@ -230,14 +230,6 @@ export default function AboutUs() {
           </div>{" "}
         </Reveal>{" "}
       </div>{" "}
-      <a
-        href="#hiramatsukai"
-        aria-label="Desplázate para explorar la página"
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-white/20 bg-white/10 p-2.5 text-white/80 backdrop-blur-md transition-colors duration-300 hover:border-brand-copper-light/60 hover:text-brand-copper-light"
-      >
-        {" "}
-        <ChevronDown className="h-5 w-5" aria-hidden="true" />{" "}
-      </a>{" "}
     </section>
   );
 }
