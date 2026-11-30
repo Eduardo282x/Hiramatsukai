@@ -26,20 +26,22 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
+  Check,
   ChevronDown,
   ChevronRight,
   Search,
-  User,
   Users,
   ClipboardCheck,
   CheckCircle,
   Clock,
+  X,
   XCircle,
 } from "lucide-react";
 import { Loader } from "@/components/spinner/Loader";
 import { TableComponent, Column } from "@/components/table/TableComponent";
 import {
   useAuthorizeAppliedStudent,
+  useExamsByActivity,
   useRejectAppliedStudent,
   useSaveExam,
 } from "@/hooks/useActivities";
@@ -88,8 +90,7 @@ export default function ApplyStudents({
     ) ?? false;
   const isMobile = useMediaQuery("(max-width: 639px)");
 
-  const [manageDialogOpen, setManageDialogOpen] = useState(false);
-  const [manageActivity, setManageActivity] = useState<{ id: number; name?: string; date?: Date } | null>(null);
+  const [isManagingResults, setIsManagingResults] = useState(false);
   const [examStatuses, setExamStatuses] = useState<
     Record<string, "Aprobado" | "Reprobado">
   >({});
@@ -115,23 +116,33 @@ export default function ApplyStudents({
     )[0];
   }, [upcomingExams]);
   const activeActivityId = activeExam?.id;
+  const { exams: savedExams } = useExamsByActivity(activeActivityId ?? null);
 
-  const openManageDialog = (activityId: number) => {
-    const studentsForActivity = appliedStudents.filter(
-      (s: IAppliedStudent) => s.activityId === activityId,
-    );
-    const activity = studentsForActivity[0]?.activity;
-    if (!activity) return;
-
-    const initialStatuses: Record<string, "Aprobado" | "Reprobado"> = {};
-    for (const s of studentsForActivity) {
-      const key = `${s.userId}-${s.martialArtId}`;
-      initialStatuses[key] = "Aprobado";
+  const handleToggleManage = () => {
+    if (isManagingResults) {
+      setIsManagingResults(false);
+      return;
     }
 
-    setManageActivity({ ...activity, id: activityId });
+    const savedStatuses = new Map<string, string>(
+      savedExams.map(
+        (exam) =>
+          [
+            `${exam.user.id}-${exam.ranks.martialArt.id}`,
+            exam.status,
+          ] as const,
+      ),
+    );
+
+    const initialStatuses: Record<string, "Aprobado" | "Reprobado"> = {};
+    for (const s of appliedStudents) {
+      if (activeActivityId && s.activityId !== activeActivityId) continue;
+      const key = `${s.userId}-${s.martialArtId}`;
+      initialStatuses[key] =
+        savedStatuses.get(key) === "Reprobado" ? "Reprobado" : "Aprobado";
+    }
     setExamStatuses(initialStatuses);
-    setManageDialogOpen(true);
+    setIsManagingResults(true);
   };
 
   const toggleExamStatus = (key: string) => {
@@ -142,24 +153,22 @@ export default function ApplyStudents({
   };
 
   const handleSaveResults = async () => {
-    if (!manageActivity) return;
+    if (!activeActivityId) return;
 
-    const studentsForActivity = appliedStudents.filter(
-      (s: IAppliedStudent) => s.activityId === manageActivity.id,
-    );
-
-    const exams = studentsForActivity.map((s: IAppliedStudent) => {
-      const key = `${s.userId}-${s.martialArtId}`;
-      return {
-        userId: s.userId,
-        martialArtId: s.martialArtId,
-        status: examStatuses[key] || "Aprobado",
-      };
-    });
+    const exams = appliedStudents
+      .filter((s: IAppliedStudent) => s.activityId === activeActivityId)
+      .map((s: IAppliedStudent) => {
+        const key = `${s.userId}-${s.martialArtId}`;
+        return {
+          userId: s.userId,
+          martialArtId: s.martialArtId,
+          status: examStatuses[key] ?? "Aprobado",
+        };
+      });
 
     await saveExam({ exams });
-    setManageDialogOpen(false);
-    setManageActivity(null);
+    setIsManagingResults(false);
+    setExamStatuses({});
   };
 
   const canManageActiveExam = canManage && Boolean(activeExam);
@@ -308,11 +317,63 @@ export default function ApplyStudents({
     );
   };
 
+  const renderResultToggle = (student: IAppliedStudent) => {
+    const key = `${student.userId}-${student.martialArtId}`;
+    const isApproved = (examStatuses[key] ?? "Aprobado") === "Aprobado";
+
+    return (
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={isApproved}
+        aria-label={`Resultado de ${getFullName(student)}: ${isApproved ? "Aprobado" : "Reprobado"}`}
+        onClick={() => toggleExamStatus(key)}
+        className="group inline-flex items-center gap-2 rounded-lg px-1.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        <span
+          aria-hidden="true"
+          className={`flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition-all group-hover:scale-105 ${
+            isApproved
+              ? "border-green-500 bg-green-500 text-white shadow-sm shadow-green-500/30"
+              : "border-red-500 bg-red-500 text-white shadow-sm shadow-red-500/30"
+          }`}
+        >
+          {isApproved ? <Check className="size-4" /> : <X className="size-4" />}
+        </span>
+        <span
+          className={`text-xs font-semibold ${
+            isApproved ? "text-green-700" : "text-red-700"
+          }`}
+        >
+          {isApproved ? "Aprobado" : "Reprobado"}
+        </span>
+      </button>
+    );
+  };
+
+  const columnWidths = isManagingResults
+    ? {
+        applicant: "w-[18%]",
+        identification: "w-[11%]",
+        martialArt: "w-[13%]",
+        belt: "w-[23%]",
+        application: "w-[20%]",
+        result: "w-[15%]",
+      }
+    : {
+        applicant: "w-[22%]",
+        identification: "w-[14%]",
+        martialArt: "w-[16%]",
+        belt: "w-[28%]",
+        application: "w-[20%]",
+        result: "",
+      };
+
   const tableColumns: Column<IAppliedStudent>[] = [
     {
       header: "Postulante",
-      headerClassName: "w-[22%] min-w-0",
-      className: "w-[22%] min-w-0",
+      headerClassName: `${columnWidths.applicant} min-w-0`,
+      className: `${columnWidths.applicant} min-w-0`,
       render: (s) => (
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-linear-to-br from-brand-gold to-brand-vermilion p-0.5">
@@ -347,8 +408,8 @@ export default function ApplyStudents({
     },
     {
       header: "Cédula",
-      headerClassName: "w-[14%] min-w-0",
-      className: "w-[14%] min-w-0",
+      headerClassName: `${columnWidths.identification} min-w-0`,
+      className: `${columnWidths.identification} min-w-0`,
       render: (s) => (
         <span className="block max-w-full truncate text-sm text-muted-foreground">
           {getUserInfo(s).identification}
@@ -357,8 +418,8 @@ export default function ApplyStudents({
     },
     {
       header: "Arte marcial",
-      headerClassName: "w-[16%] min-w-0",
-      className: "w-[16%] min-w-0",
+      headerClassName: `${columnWidths.martialArt} min-w-0`,
+      className: `${columnWidths.martialArt} min-w-0`,
       render: (s) => (
         <span className="block max-w-full truncate text-sm">
           {getMartialArtName(s)}
@@ -367,8 +428,8 @@ export default function ApplyStudents({
     },
     {
       header: "Cinturon",
-      headerClassName: "w-[28%] min-w-0 [white-space:normal]",
-      className: "w-[28%] min-w-0",
+      headerClassName: `${columnWidths.belt} min-w-0 [white-space:normal]`,
+      className: `${columnWidths.belt} min-w-0`,
       render: (s) => (
         <div className="flex min-w-0 items-center gap-1.5">
           <Badge
@@ -391,12 +452,24 @@ export default function ApplyStudents({
     },
     {
       header: "Postulación",
-      headerClassName: "w-[20%] min-w-0 text-center",
-      className: "w-[20%] min-w-0 text-center",
+      headerClassName: `${columnWidths.application} min-w-0 text-center`,
+      className: `${columnWidths.application} min-w-0 text-center`,
       render: (s) => (
         <div className="flex justify-center">{renderAction(s)}</div>
       ),
     },
+    ...(isManagingResults
+      ? [
+          {
+            header: "Resultado",
+            headerClassName: `${columnWidths.result} min-w-0 text-center`,
+            className: `${columnWidths.result} min-w-0 text-center`,
+            render: (s: IAppliedStudent) => (
+              <div className="flex justify-center">{renderResultToggle(s)}</div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -434,15 +507,31 @@ export default function ApplyStudents({
                   />
                 </div>
               )}
-              {canManageActiveExam && activeActivityId && (
-                <Button
-                  variant="outline"
-                  className="h-11 border-brand-gold/40 text-brand-gold-deep hover:bg-brand-gold/10 sm:h-10"
-                  onClick={() => openManageDialog(activeActivityId)}
-                >
-                  <ClipboardCheck data-icon="inline-start" />
-                  Gestionar
-                </Button>
+              {canManageActiveExam && (
+                <>
+                  <Button
+                    variant="outline"
+                    aria-pressed={isManagingResults}
+                    className={`h-11 sm:h-10 ${
+                      isManagingResults
+                        ? "border-brand-gold bg-brand-gold/20 text-brand-gold-deep"
+                        : "border-brand-gold/40 text-brand-gold-deep hover:bg-brand-gold/10"
+                    }`}
+                    onClick={handleToggleManage}
+                  >
+                    <ClipboardCheck data-icon="inline-start" />
+                    Gestionar
+                  </Button>
+                  {isManagingResults && (
+                    <Button
+                      className="h-11 bg-brand-blue text-white hover:bg-brand-blue-dark sm:h-10"
+                      disabled={isSaving}
+                      onClick={handleSaveResults}
+                    >
+                      {isSaving ? "Guardando..." : "Guardar resultados"}
+                    </Button>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -551,6 +640,15 @@ export default function ApplyStudents({
                           </div>
                         </div>
 
+                        {isManagingResults && (
+                          <div className="flex items-center justify-between gap-2 text-sm">
+                            <span className="text-muted-foreground flex-shrink-0">
+                              Resultado:
+                            </span>
+                            {renderResultToggle(postulacion)}
+                          </div>
+                        )}
+
                       </div>
                     </CardContent>
                   </Card>
@@ -567,138 +665,6 @@ export default function ApplyStudents({
             ))}
         </div>
       )}
-
-      <Dialog open={manageDialogOpen} onOpenChange={setManageDialogOpen}>
-        <DialogContent className="flex max-w-2xl flex-col border-0 bg-card shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-foreground">
-              Registrar Resultados
-            </DialogTitle>
-            {manageActivity && (
-              <DialogDescription className="text-muted-foreground">
-                {manageActivity.name} —{" "}
-                {dateFormatterIntoLong(manageActivity.date ?? new Date())}
-              </DialogDescription>
-            )}
-          </DialogHeader>
-
-          <div className="-mx-4 flex-1 overflow-y-auto px-4 sm:-mx-6 sm:px-6">
-            <div className="space-y-3 py-2">
-              {manageActivity &&
-                appliedStudents
-                  .filter(
-                    (s: IAppliedStudent) =>
-                      s.activityId === manageActivity.id,
-                  )
-                  .map((student: IAppliedStudent) => {
-                    const key = `${student.userId}-${student.martialArtId}`;
-                    const martialArtId =
-                      student.ranks?.martialArtId ??
-                      student.martialArtId;
-                    const martialArtName =
-                      martialArtsMap[martialArtId] || "—";
-                    const isApproved =
-                      examStatuses[key] === "Aprobado";
-
-                    return (
-                      <div
-                        key={student.id}
-                        className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
-                          isApproved
-                            ? "border-green-200 bg-green-50/30"
-                            : "border-red-200 bg-red-50/30"
-                        }`}
-                        onClick={() => toggleExamStatus(key)}
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div
-                              className={`h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-                                isApproved
-                                  ? "bg-green-100 text-green-700"
-                                  : "bg-red-100 text-red-700"
-                              }`}
-                            >
-                              <User className="h-5 w-5" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="font-semibold text-foreground truncate">
-                                {student.user?.name}{" "}
-                                {student.user?.lastName}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {martialArtName}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3 ml-3 flex-shrink-0">
-                            <div className="hidden sm:flex items-center gap-1 text-sm">
-                              <Badge
-                                className={getBeltColor(
-                                  student.currentRank?.belt ||
-                                    "",
-                                )}
-                              >
-                                {student.currentRank?.belt ||
-                                  "?"}
-                              </Badge>
-                              <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                              <Badge
-                                className={getBeltColor(
-                                  student.ranks?.belt || "",
-                                )}
-                              >
-                                {student.ranks?.belt || "?"}
-                              </Badge>
-                            </div>
-                            <Badge
-                              className={
-                                isApproved
-                                  ? "bg-green-100 text-green-800 border-green-200"
-                                  : "bg-red-100 text-red-800 border-red-200"
-                              }
-                            >
-                              {isApproved ? (
-                                <>
-                                  <CheckCircle className="h-3 w-3 mr-1" />
-                                  Aprobado
-                                </>
-                              ) : (
-                                <>
-                                  <XCircle className="h-3 w-3 mr-1" />
-                                  Reprobado
-                                </>
-                              )}
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
-            <Button
-              variant="outline"
-              className="h-11 border-border text-foreground hover:bg-muted sm:h-9 sm:w-auto"
-              onClick={() => {
-                setManageDialogOpen(false);
-                setManageActivity(null);
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button
-              disabled={isSaving}
-              className="h-11 bg-brand-blue text-white hover:bg-brand-blue-dark sm:h-9 sm:w-auto"
-              onClick={handleSaveResults}
-            >
-              {isSaving ? "Guardando..." : "Guardar Resultados"}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
 
       <Dialog
         open={statusDialogOpen}
