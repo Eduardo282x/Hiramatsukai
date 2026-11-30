@@ -79,6 +79,17 @@ export const createAppliedStudent = async (data: {
   return await postDataApi(studentsAsignedToExamUrl, data);
 };
 
+export const authorizeAppliedStudents = async (ids: number[]) => {
+  return await postDataApi(`${studentsAsignedToExamUrl}/authorize`, { ids });
+};
+
+export const rejectAppliedStudents = async (ids: number[], reason: string) => {
+  return await postDataApi(`${studentsAsignedToExamUrl}/reject`, {
+    ids,
+    reason,
+  });
+};
+
 // Exams History
 
 export const getPastExams = async (): Promise<IActivity[]> => {

@@ -60,6 +60,9 @@ export interface IAppliedStudent {
     date: Date;
     description?: string;
   };
+  authorized?: boolean;
+  rejectedAt?: Date | string | null;
+  rejectionReason?: string | null;
 }
 
 export interface IActivityCreate { 

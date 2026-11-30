@@ -6,7 +6,7 @@ import { IoSettingsSharp } from "react-icons/io5";
 import { FaRegUserCircle } from "react-icons/fa";
 import { RiAncientGateFill } from "react-icons/ri";
 import { RiBuilding2Fill } from "react-icons/ri";
-import { Shield } from "lucide-react";
+import { ClipboardCheck, Shield } from "lucide-react";
 
 export interface SidebarContent {
   name: string;
@@ -57,6 +57,12 @@ export const sidebarData: SidebarGroup[] = [
         name: "Postulaciones",
         icon: FaUserCheck,
         redirectTo: "/admin/postulaciones",
+        active: false,
+      },
+      {
+        name: "Examenes",
+        icon: ClipboardCheck,
+        redirectTo: "/admin/beltTests",
         active: false,
       },
     ],

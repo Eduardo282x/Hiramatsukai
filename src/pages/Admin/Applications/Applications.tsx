@@ -4,11 +4,7 @@ import { Plus } from "lucide-react";
 import NextExams from "./NextExams/NextExams";
 import NextExamDetail from "./NextExams/NextExamDetail";
 import ApplyStudents from "./ApplyStudents/ApplyStudents";
-import ApplicationsHistory from "./History/ApplicationsHistory";
-import ApplicationsStudentsHistory from "./Students/ApplicationsStudentsHistory";
 import PostulationForm from "./PostulationForm/PostulationForm";
-import ExamDetail from "./History/ExamDetail";
-import StudentDetail from "./Students/StudentDetail";
 import { applicationsTabs, TabType } from "./ApplicationsTabs";
 import TabsComponent from "@/components/tabs/TabsComponent";
 import PageTransitionComponent from "@/components/PageTransitionComponent";
@@ -16,6 +12,7 @@ import { useUpcomingExams, useAppliedStudents } from "@/hooks/useActivities";
 import { useDojoMartialArts } from "@/hooks/useDojos";
 import { useApplicationsStore } from "@/stores/applications.store";
 import { useUserData } from "@/helpers/token";
+import { getBeltColor } from "@/helpers/belt";
 
 // ================ COMPONENTES ================
 
@@ -27,12 +24,7 @@ export default function Applications() {
   const userData = useUserData();
   const isStudent = userData?.roles.some(({ rol }) => rol === "Estudiante");
 
-  const filteredTabs = useMemo(() => {
-    if (!isStudent) return applicationsTabs;
-    return applicationsTabs.filter((t) => t.value === "examenes" || t.value === "postulaciones");
-  }, [isStudent]);
-
-  const validTabs = useMemo(() => filteredTabs.map((t) => t.value), [filteredTabs]);
+  const validTabs = useMemo(() => applicationsTabs.map((t) => t.value), []);
   const safeActiveTab = validTabs.includes(activeTab) ? activeTab : validTabs[0];
 
   const { screen, openPostulationForm } = useApplicationsStore();
@@ -48,27 +40,8 @@ export default function Applications() {
     return map;
   }, [martialArts]);
 
-  // Obtener color del cinturón
-  const getBeltColor = (grado: string) => {
-    const colors: Record<string, string> = {
-      'Blanco': 'bg-white text-gray-800',
-      'Blanco Punta Amarillo': 'bg-white text-gray-800',
-      'Blanco Raya Amarillo': 'bg-white text-gray-800',
-      'Amarillo': 'bg-yellow-200 text-yellow-800',
-      'Naranja': 'bg-orange-300 text-orange-800',
-      'Verde': 'bg-green-100 text-green-800',
-      'Azul': 'bg-blue-100 text-blue-800',
-      'Marrón': 'bg-yellow-800 text-white',
-      'Negro': 'bg-gray-900 text-white',
-      'Rojo': 'bg-red-800 text-white',
-    };
-    return colors[grado] || 'bg-gray-100 text-gray-800';
-  };
-
   const renderSecondaryChildren = () => {
     if (screen === "postulationForm") return <PostulationForm />;
-    if (screen === "examDetail") return <ExamDetail />;
-    if (screen === "studentDetail") return <StudentDetail />;
     if (screen === "nextExamDetail") return <NextExamDetail />;
     return null;
   };
@@ -84,7 +57,7 @@ export default function Applications() {
               <div className="min-w-0">
                 <h1 className="text-2xl font-bold text-heading sm:text-3xl">Sistema de Postulaciones</h1>
                 <p className="mt-2 text-muted-foreground">
-                  Gestiona exámenes, postulaciones e historial de alumnos
+                  Gestiona próximos exámenes y postulaciones
                 </p>
               </div>
 
@@ -93,9 +66,9 @@ export default function Applications() {
             {/* Tabs */}
             <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <TabsComponent
-                tabs={filteredTabs}
+                tabs={applicationsTabs}
                 activeTab={safeActiveTab}
-                onChange={(tab) => setActiveTab(tab as TabType)}
+                onChange={setActiveTab}
                 className="w-full sm:max-w-3xl"
               />
               {activeTab === 'postulaciones' && !isStudent && (
@@ -131,19 +104,7 @@ export default function Applications() {
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
                 martialArtsMap={martialArtsMap}
-              />
-
-              {/* Pestaña: Historial */}
-              <ApplicationsHistory
-                activeTab={activeTab}
-                getBeltColor={getBeltColor}
-                // martialArtsMap={martialArtsMap}
-              />
-
-              {/* Pestaña: Alumnos */}
-              <ApplicationsStudentsHistory
-                activeTab={activeTab}
-                getBeltColor={getBeltColor}
+                upcomingExams={upcomingExams}
               />
             </div>
 
@@ -152,7 +113,7 @@ export default function Applications() {
 
         secondaryChildren={renderSecondaryChildren()}
 
-        toggle={screen === "postulationForm" || screen === "examDetail" || screen === "studentDetail" || screen === "nextExamDetail"}
+        toggle={screen === "postulationForm" || screen === "nextExamDetail"}
       />
 
     </div>
