@@ -66,7 +66,7 @@ type AppliedStudentUser = IAppliedStudent["user"] & {
   username?: string;
 };
 
-type ApplicationStatus = "Aprobado" | "Rechazado" | "En espera";
+type ApplicationStatus = "Aprobado" | "Reprobado" | "Pendiente";
 
 export default function ApplyStudents({
   activeTab,
@@ -181,8 +181,8 @@ export default function ApplyStudents({
 
   const getApplicationStatus = (student: IAppliedStudent): ApplicationStatus => {
     if (student.authorized === true) return "Aprobado";
-    if (student.rejectedAt) return "Rechazado";
-    return "En espera";
+    if (student.rejectionReason?.trim()) return "Reprobado";
+    return "Pendiente";
   };
 
   const getUserInfo = (student: IAppliedStudent) => {
@@ -237,13 +237,58 @@ export default function ApplyStudents({
   const renderAction = (student: IAppliedStudent) => {
     const status = getApplicationStatus(student);
     const StatusIcon =
-      status === "Aprobado" ? CheckCircle : status === "Rechazado" ? XCircle : Clock;
+      status === "Aprobado" ? CheckCircle : status === "Reprobado" ? XCircle : Clock;
     const dotClass =
       status === "Aprobado"
         ? "bg-green-500"
-        : status === "Rechazado"
+        : status === "Reprobado"
           ? "bg-red-500"
-          : "bg-muted-foreground/50";
+          : "bg-yellow-500";
+    const statusClass =
+      status === "Aprobado"
+        ? "border-green-300 text-green-700"
+        : status === "Reprobado"
+          ? "border-red-300 text-red-700"
+          : "border-yellow-300 text-yellow-700";
+    const statusHoverClass =
+      status === "Aprobado"
+        ? "hover:bg-green-50"
+        : status === "Reprobado"
+          ? "hover:bg-red-50"
+          : "hover:bg-yellow-50";
+    const statusContent = (
+      <>
+        <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
+        {status}
+      </>
+    );
+
+    if (!canApprove) {
+      const staticStatus = (
+        <span
+          className={`inline-flex h-8 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border bg-card px-2 text-xs font-medium ${statusClass}`}
+        >
+          {statusContent}
+        </span>
+      );
+
+      return status === "Reprobado" ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{staticStatus}</TooltipTrigger>
+          <TooltipContent
+            side="top"
+            className="max-w-64 whitespace-normal text-left"
+          >
+            {student.rejectedAt && (
+              <p className="font-medium">
+                Reprobado el {dateFormatterIntoLong(student.rejectedAt)}
+              </p>
+            )}
+            <p>{student.rejectionReason || "Sin razón registrada."}</p>
+          </TooltipContent>
+        </Tooltip>
+      ) : staticStatus;
+    }
 
     const trigger = (
       <DropdownMenuTrigger asChild>
@@ -251,12 +296,11 @@ export default function ApplyStudents({
           type="button"
           variant="outline"
           size="sm"
-          disabled={!canApprove || isAuthorizing || isRejecting}
-          aria-label={`Abrir acciones de la postulación de ${getFullName(student)}`}
-          className="h-8 w-full min-w-0 justify-center gap-1.5 whitespace-nowrap px-2 text-xs"
+          disabled={isAuthorizing || isRejecting}
+          aria-label={`Acciones de la postulación de ${getFullName(student)} (${status})`}
+          className={`h-8 w-full min-w-0 justify-center gap-1.5 whitespace-nowrap px-2 text-xs ${statusClass} ${statusHoverClass}`}
         >
-          <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
-          Abrir
+          {statusContent}
           <ChevronDown className="h-3.5 w-3.5 shrink-0" />
         </Button>
       </DropdownMenuTrigger>
@@ -264,16 +308,18 @@ export default function ApplyStudents({
 
     return (
       <DropdownMenu>
-        {status === "Rechazado" && student.rejectedAt ? (
+        {status === "Reprobado" ? (
           <Tooltip>
             <TooltipTrigger asChild>{trigger}</TooltipTrigger>
             <TooltipContent
               side="top"
               className="max-w-64 whitespace-normal text-left"
             >
-              <p className="font-medium">
-                Rechazado el {dateFormatterIntoLong(student.rejectedAt)}
-              </p>
+              {student.rejectedAt && (
+                <p className="font-medium">
+                  Reprobado el {dateFormatterIntoLong(student.rejectedAt)}
+                </p>
+              )}
               <p>{student.rejectionReason || "Sin razón registrada."}</p>
             </TooltipContent>
           </Tooltip>
