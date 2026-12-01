@@ -5,6 +5,8 @@ import {
   getAppliedStudents,
   getAppliedStudentSuggestions,
   createAppliedStudent,
+  authorizeAppliedStudents,
+  rejectAppliedStudents,
   getPastExams,
   getExamsByActivity,
   getExamsByUser,
@@ -107,6 +109,35 @@ export const useCreateAppliedStudent = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["appliedStudents"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentSuggestions"] });
+    },
+  });
+};
+
+export const useAuthorizeAppliedStudent = () => {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => authorizeAppliedStudents([id]),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["appliedStudents"] });
+      qc.invalidateQueries({ queryKey: ["appliedStudentSuggestions"] });
+      qc.invalidateQueries({ queryKey: ["examsByActivity"] });
+      qc.invalidateQueries({ queryKey: ["examsByUser"] });
+    },
+  });
+};
+
+export const useRejectAppliedStudent = () => {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      rejectAppliedStudents([id], reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["appliedStudents"] });
+      qc.invalidateQueries({ queryKey: ["appliedStudentSuggestions"] });
+      qc.invalidateQueries({ queryKey: ["examsByActivity"] });
+      qc.invalidateQueries({ queryKey: ["examsByUser"] });
     },
   });
 };

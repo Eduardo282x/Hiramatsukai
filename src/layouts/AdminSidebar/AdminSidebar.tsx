@@ -12,7 +12,7 @@ interface AdminSidebarProps {
     onCloseMobileNav: () => void;
 }
 
-const restrictedNames = ["Alumnos", "Pagos", "Configuración", "Inicio"];
+const restrictedNames = ["Alumnos", "Pagos", "Configuración", "Inicio", "Examenes"];
 
 export default function AdminSidebar({ isMobileNavOpen, onCloseMobileNav }: AdminSidebarProps) {
   const [showSpinner, setShowSpinner] = useState(false);

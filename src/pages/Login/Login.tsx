@@ -223,22 +223,19 @@ export default function Login() {
                     />{" "}
                     <FieldError errors={[errors.username]} />{" "}
                   </Field>{" "}
-                  <Field data-invalid={!!errors.password}>
+                  <Field
+                    data-invalid={!!errors.password}
+                    orientation="horizontal"
+                    className="flex-wrap gap-x-2 gap-y-3"
+                  >
                     {" "}
-                    <div className="flex items-center justify-between gap-2">
-                      {" "}
-                      <FieldLabel htmlFor="password">
-                        Contraseña
-                      </FieldLabel>{" "}
-                      <Link
-                        to="#"
-                        className="text-xs font-medium text-brand-vermilion underline-offset-4 transition-colors duration-300 hover:text-brand-vermilion-dark hover:underline"
-                      >
-                        {" "}
-                        ¿Olvidaste tu contraseña?{" "}
-                      </Link>{" "}
-                    </div>{" "}
-                    <InputGroup className="h-11 rounded-xl">
+                    <FieldLabel
+                      htmlFor="password"
+                      className="order-1 w-auto"
+                    >
+                      Contraseña
+                    </FieldLabel>{" "}
+                    <InputGroup className="order-3 h-11 w-full rounded-xl">
                       {" "}
                       <InputGroupInput
                         id="password"
@@ -253,6 +250,7 @@ export default function Login() {
                         {" "}
                         <InputGroupButton
                           size="icon-sm"
+                          tabIndex={-1}
                           onClick={() => setShowPassword((prev) => !prev)}
                           aria-label={
                             showPassword
@@ -272,31 +270,41 @@ export default function Login() {
                         </InputGroupButton>{" "}
                       </InputGroupAddon>{" "}
                     </InputGroup>{" "}
-                    <FieldError errors={[errors.password]} />{" "}
+                    <FieldError
+                      errors={[errors.password]}
+                      className="order-4 w-full"
+                    />{" "}
+                    <Button
+                      type="submit"
+                      variant="brand"
+                      size="lg"
+                      disabled={isLoading}
+                      className="order-5 mt-2 h-12 w-full rounded-full text-base"
+                    >
+                      {" "}
+                      {isLoading ? (
+                        <>
+                          {" "}
+                          <Loader2
+                            className="animate-spin"
+                            data-icon="inline-start"
+                            aria-hidden="true"
+                          />{" "}
+                          Ingresando...{" "}
+                        </>
+                      ) : (
+                        "Iniciar sesión"
+                      )}{" "}
+                    </Button>{" "}
+                    <Link
+                      to="#"
+                      className="order-2 ml-auto w-auto shrink-0 text-xs font-medium text-brand-vermilion underline-offset-4 transition-colors duration-300 hover:text-brand-vermilion-dark hover:underline"
+                    >
+                      {" "}
+                      ¿Olvidaste tu contraseña?{" "}
+                    </Link>{" "}
                   </Field>{" "}
                 </FieldGroup>{" "}
-                <Button
-                  type="submit"
-                  variant="brand"
-                  size="lg"
-                  disabled={isLoading}
-                  className="h-12 w-full rounded-full text-base"
-                >
-                  {" "}
-                  {isLoading ? (
-                    <>
-                      {" "}
-                      <Loader2
-                        className="animate-spin"
-                        data-icon="inline-start"
-                        aria-hidden="true"
-                      />{" "}
-                      Ingresando...{" "}
-                    </>
-                  ) : (
-                    "Iniciar sesión"
-                  )}{" "}
-                </Button>{" "}
                 <FieldSeparator className="text-xs">
                   {" "}
                   o continúa con{" "}

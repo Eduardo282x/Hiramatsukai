@@ -13,22 +13,9 @@ import {
 import { useExamsByActivity } from "@/hooks/useActivities";
 import { Loader } from "@/components/spinner/Loader";
 import { useApplicationsStore } from "@/stores/applications.store";
+import { getBeltColorOutlined } from "@/helpers/belt";
 import { dateFormatterIntoLong } from "@/helpers/formatter";
 import { IExam } from "@/services/activities/activity.interface";
-
-const getBeltColor = (grado: string) => {
-    const colors: Record<string, string> = {
-        Blanco: "bg-gray-100 text-gray-800 border-border",
-        Amarillo: "bg-yellow-100 text-yellow-800 border-yellow-300",
-        Naranja: "bg-orange-100 text-orange-800 border-orange-300",
-        Verde: "bg-green-100 text-green-800 border-green-300",
-        Azul: "bg-blue-100 text-blue-800 border-blue-300",
-        Marrón: "bg-yellow-800 text-white border-yellow-900",
-        Negro: "bg-gray-900 text-white border-gray-950",
-        Rojo: "bg-red-800 text-white border-red-900",
-    };
-    return colors[grado] || "bg-gray-100 text-gray-800 border-border";
-};
 
 export default function ExamDetail() {
     const { selectedExamActivityId, closeExamDetail } = useApplicationsStore();
@@ -168,7 +155,7 @@ export default function ExamDetail() {
                                             </div>
                                             <div className="flex flex-wrap items-center gap-2 text-sm sm:ml-[52px]">
                                                 <Badge
-                                                    className={getBeltColor(
+                                                    className={getBeltColorOutlined(
                                                         exam.previousRank
                                                             ?.belt ?? "",
                                                     )}
@@ -178,7 +165,7 @@ export default function ExamDetail() {
                                                 </Badge>
                                                 <ChevronRight className="h-3 w-3 text-muted-foreground" />
                                                 <Badge
-                                                    className={getBeltColor(
+                                                    className={getBeltColorOutlined(
                                                         exam.ranks?.belt ?? "",
                                                     )}
                                                 >
@@ -230,7 +217,7 @@ export default function ExamDetail() {
                                             </div>
                                             <div className="flex flex-wrap items-center gap-2 text-sm sm:ml-[52px]">
                                                 <Badge
-                                                    className={getBeltColor(
+                                                    className={getBeltColorOutlined(
                                                         exam.previousRank
                                                             ?.belt ?? "",
                                                     )}
@@ -240,7 +227,7 @@ export default function ExamDetail() {
                                                 </Badge>
                                                 <ChevronRight className="h-3 w-3 text-muted-foreground" />
                                                 <Badge
-                                                    className={getBeltColor(
+                                                    className={getBeltColorOutlined(
                                                         exam.ranks?.belt ?? "",
                                                     )}
                                                 >

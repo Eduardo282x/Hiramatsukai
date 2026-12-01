@@ -22,6 +22,8 @@ interface TableComponentProps<T> {
     skeletonRows?: number;
     sort?: SortState;
     onSortChange?: (sort: SortState) => void;
+    containerClassName?: string;
+    tableClassName?: string;
 }
 
 function nextSort(orderBy: string, current: SortState): SortState {
@@ -36,7 +38,7 @@ function nextSort(orderBy: string, current: SortState): SortState {
     return { field: null, direction: null };
 }
 
-export function TableComponent<T>({ data, columns, onRowClick, rowClassName, loading, skeletonRows = 5, sort, onSortChange }: TableComponentProps<T>) {
+export function TableComponent<T>({ data, columns, onRowClick, rowClassName, loading, skeletonRows = 5, sort, onSortChange, containerClassName = "overflow-x-auto", tableClassName = "" }: TableComponentProps<T>) {
 
     const [internalSort, setInternalSort] = useState<SortState>({ field: null, direction: null });
 
@@ -53,8 +55,8 @@ export function TableComponent<T>({ data, columns, onRowClick, rowClassName, loa
     };
 
     return (
-        <div className="overflow-x-auto rounded-lg border border-border bg-card shadow-sm">
-            <Table>
+        <div className={`rounded-lg border border-border bg-card shadow-sm ${containerClassName}`}>
+            <Table className={tableClassName}>
                 <TableHeader className="bg-muted/60">
                     <TableRow className="border-border">
                         {columns.map((col, i) => (
