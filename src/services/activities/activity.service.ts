@@ -1,5 +1,5 @@
 import { getDataApi, postDataApi } from "../api";
-import { IActivity, IExam } from "./activity.interface";
+import { IActivity, IAuditLog, IExam } from "./activity.interface";
 import { getUserDataSafe } from "@/helpers/token";
 
 export interface ActivitiesFilter {
@@ -79,6 +79,26 @@ export const createAppliedStudent = async (data: {
   return await postDataApi(studentsAsignedToExamUrl, data);
 };
 
+export const authorizeAppliedStudents = async (ids: number[]) => {
+  return await postDataApi(`${studentsAsignedToExamUrl}/authorize`, { ids });
+};
+
+export const rejectAppliedStudents = async (ids: number[], reason: string) => {
+  return await postDataApi(`${studentsAsignedToExamUrl}/reject`, {
+    ids,
+    reason,
+  });
+};
+
+export const getAppliedStudentHistory = async (
+  id: number,
+): Promise<IAuditLog[]> => {
+  const response = await getDataApi(
+    `${studentsAsignedToExamUrl}/${id}/history`,
+  );
+  return response?.items ?? [];
+};
+
 // Exams History
 
 export const getPastExams = async (): Promise<IActivity[]> => {
@@ -103,6 +123,7 @@ export const getExamsByUser = async (userId: number): Promise<IExam[]> => {
 };
 
 export const saveExam = async (data: {
+  activityId: number;
   exams: { martialArtId: number; userId: number; status: "Aprobado" | "Reprobado" }[];
 }) => {
   return await postDataApi(`${activitiesUrl}/exams`, data);

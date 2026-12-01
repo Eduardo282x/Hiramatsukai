@@ -22,6 +22,10 @@ import { useApplicationsStore } from "@/stores/applications.store";
 import { dateFormatterIntoLong, timeFormatter } from "@/helpers/formatter";
 import { getRankOrder } from "@/helpers/rank";
 import { IAppliedStudent } from "@/services/activities/activity.interface";
+import {
+    APPLICATION_STATUS_CONFIG,
+    getApplicationStatus,
+} from "../applicationStatus";
 
 const getBeltColor = (grado: string) => {
     const colors: Record<string, string> = {
@@ -78,19 +82,45 @@ function PostulantCard({ p, compact = false }: { p: IAppliedStudent; compact?: b
                     </div>
                 </div>
                 <div className="min-w-0 flex-1">
-                    <p
-                        className={`font-semibold text-foreground truncate ${
-                            compact ? "text-sm" : ""
-                        }`}
-                    >
-                        {p.user?.name ?? ""} {p.user?.lastName ?? ""}
-                    </p>
-                    {!compact && (
-                        <p className="text-xs text-muted-foreground truncate">
-                            {p.ranks?.martialArt?.martialArt ?? ""}
-                        </p>
-                    )}
-                    <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                    <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                            <p
+                                className={`font-semibold text-foreground truncate ${
+                                    compact ? "text-sm" : ""
+                                }`}
+                            >
+                                {p.user?.name ?? ""} {p.user?.lastName ?? ""}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                                {p.user?.identification || "Sin cédula"}
+                            </p>
+                            {!compact && (
+                                <p className="text-xs text-muted-foreground truncate">
+                                    {p.ranks?.martialArt?.martialArt ?? ""}
+                                </p>
+                            )}
+                        </div>
+                        {(() => {
+                            const status = getApplicationStatus(
+                                p.authorizedStatus,
+                            );
+                            const config =
+                                APPLICATION_STATUS_CONFIG[status];
+                            const StatusIcon = config.icon;
+
+                            return (
+                                <span
+                                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                        compact ? "" : "text-xs"
+                                    } ${config.badgeClass}`}
+                                >
+                                    <StatusIcon className="h-3 w-3" />
+                                    {config.label}
+                                </span>
+                            );
+                        })()}
+                    </div>
+                    <div className="flex items-center gap-1 mt-1 flex-wrap">
                         <Badge
                             className={`${getBeltColor(
                                 p.currentRank?.belt ?? "",
@@ -376,6 +406,11 @@ export default function NextExamDetail() {
                                                             {p.user?.lastName ??
                                                                 ""}
                                                         </p>
+                                                        <p className="text-xs text-muted-foreground truncate">
+                                                            {p.user
+                                                                ?.identification ||
+                                                                "Sin cédula"}
+                                                        </p>
                                                         <p className="text-sm text-brand-gold-deep font-medium mt-0.5">
                                                             {p.ranks
                                                                 ?.martialArt
@@ -409,6 +444,29 @@ export default function NextExamDetail() {
                                                                     "?"}
                                                             </Badge>
                                                         </div>
+                                                        {(() => {
+                                                            const status =
+                                                                getApplicationStatus(
+                                                                    p.authorizedStatus,
+                                                                );
+                                                            const config =
+                                                                APPLICATION_STATUS_CONFIG[
+                                                                    status
+                                                                ];
+                                                            const StatusIcon =
+                                                                config.icon;
+
+                                                            return (
+                                                                <span
+                                                                    className={`mt-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${config.badgeClass}`}
+                                                                >
+                                                                    <StatusIcon className="h-3 w-3" />
+                                                                    {
+                                                                        config.label
+                                                                    }
+                                                                </span>
+                                                            );
+                                                        })()}
                                                     </div>
                                                 </div>
                                             </div>

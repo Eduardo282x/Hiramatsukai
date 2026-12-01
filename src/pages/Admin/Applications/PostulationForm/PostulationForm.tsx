@@ -134,9 +134,11 @@ export default function PostulationForm() {
   }, [ranks]);
 
   const nextExam = useMemo(() => {
-    const sorted = [...upcomingExams].sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-    );
+    const sorted = [...upcomingExams].sort((a, b) => {
+      const dateDiff =
+        new Date(a.date).getTime() - new Date(b.date).getTime();
+      return dateDiff !== 0 ? dateDiff : a.id - b.id;
+    });
     return selectedActivityId
       ? upcomingExams.find((e) => e.id === selectedActivityId) || sorted[0]
       : sorted[0];
@@ -216,14 +218,19 @@ export default function PostulationForm() {
 
   const handleSubmit = async () => {
     if (!nextExamId || !selectedMartialArtId || selectedStudentIds.size === 0) return;
-    await createPostulation({
-      activityId: nextExamId,
-      appliedStudents: [...selectedStudentIds].map((id) => ({
-        userId: id,
-        martialArtId: selectedMartialArtId,
-      })),
-    });
-    closeForm();
+
+    try {
+      await createPostulation({
+        activityId: nextExamId,
+        appliedStudents: [...selectedStudentIds].map((id) => ({
+          userId: id,
+          martialArtId: selectedMartialArtId,
+        })),
+      });
+      closeForm();
+    } catch {
+      // El toast de error lo muestra el helper de la mutación.
+    }
   };
 
   return (

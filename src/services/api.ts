@@ -33,6 +33,7 @@ export const postDataApi = async (url: string, data: object) => {
         });
     } catch (error) {
         console.log(error);
+        return axios.isAxiosError(error) ? error.response?.data : undefined;
     }
 };
 

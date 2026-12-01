@@ -16,6 +16,7 @@ import Activities from './pages/Admin/Activities/Activities';
 import Dojos from './pages/Admin/Dojos/Dojos';
 import Training from './pages/Admin/Training/Training';
 import Applications from './pages/Admin/Applications/Applications';
+import BeltTests from './pages/Admin/BeltTests/BeltTests';
 import Payments from './pages/Admin/Payments/Payments';
 import Settings from './pages/Admin/Settings/Settings';
 import Hiramatsukai from './pages/Admin/Hiramatsukai/Hiramatsukai';
@@ -96,6 +97,11 @@ function App() {
             } />
             <Route path="/admin/entrenamientos" element={<Training />} />
             <Route path="/admin/postulaciones" element={<Applications />} />
+            <Route path="/admin/beltTests" element={
+              <RoleProtectedRoute allowedRoles={["Administrador", "Líder Maestro", "Líder Instructor", "Instructor"]}>
+                <BeltTests />
+              </RoleProtectedRoute>
+            } />
             <Route path="/admin/pagos" element={
               <RoleProtectedRoute allowedRoles={["Administrador", "Líder Maestro", "Líder Instructor", "Instructor"]}>
                 <Payments />
