@@ -107,7 +107,7 @@ export default function ApplyStudents({
       };
     });
 
-    await saveExam({ exams });
+    await saveExam({ activityId: manageActivity.id, exams });
     setManageDialogOpen(false);
     setManageActivity(null);
   };

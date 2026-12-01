@@ -31,6 +31,11 @@ export interface IAppliedStudent {
   userId: number;
   martialArtId: number;
   activityId: number;
+  authorized?: boolean;
+  rejectionReason?: string | null;
+  rejectedAt?: Date | null;
+  userApplied?: number;
+  userAuthorized?: number | null;
   user: {
     id: number;
     name: string;
@@ -88,6 +93,21 @@ export interface IExam {
     name: string;
     lastName: string;
   };
+  evaluatedBy?: {
+    id: number;
+    name: string;
+    lastName: string;
+  } | null;
+  appliedBy?: {
+    id: number;
+    name: string;
+    lastName: string;
+  } | null;
+  authorizedBy?: {
+    id: number;
+    name: string;
+    lastName: string;
+  } | null;
   ranks: {
     id: number;
     belt: string;

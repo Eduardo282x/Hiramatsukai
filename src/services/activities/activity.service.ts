@@ -103,6 +103,7 @@ export const getExamsByUser = async (userId: number): Promise<IExam[]> => {
 };
 
 export const saveExam = async (data: {
+  activityId: number;
   exams: { martialArtId: number; userId: number; status: "Aprobado" | "Reprobado" }[];
 }) => {
   return await postDataApi(`${activitiesUrl}/exams`, data);
