@@ -20,6 +20,7 @@ import {
   IAuditLog,
   IExam,
 } from "@/services/activities/activity.interface";
+import { showApiToast } from "@/helpers/apiToast";
 
 const getActivitiesQueryKey = (filters: ActivitiesFilter) => [
   "activities",
@@ -110,10 +111,25 @@ export const useCreateAppliedStudent = () => {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: createAppliedStudent,
-    onSuccess: () => {
+    mutationFn: async (data: Parameters<typeof createAppliedStudent>[0]) => {
+      const response = await createAppliedStudent(data);
+
+      if (!response?.success) {
+        throw new Error(
+          response?.message ?? "No se pudo completar la solicitud",
+        );
+      }
+
+      return response;
+    },
+    onSuccess: (response) => {
+      showApiToast(response);
       qc.invalidateQueries({ queryKey: ["appliedStudents"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentSuggestions"] });
+      qc.invalidateQueries({ queryKey: ["appliedStudentHistory"] });
+    },
+    onError: (error: Error) => {
+      showApiToast({ success: false, message: error.message });
     },
   });
 };
@@ -122,13 +138,27 @@ export const useAuthorizeAppliedStudent = () => {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: number) => authorizeAppliedStudents([id]),
-    onSuccess: () => {
+    mutationFn: async (id: number) => {
+      const response = await authorizeAppliedStudents([id]);
+
+      if (!response?.success) {
+        throw new Error(
+          response?.message ?? "No se pudo completar la solicitud",
+        );
+      }
+
+      return response;
+    },
+    onSuccess: (response) => {
+      showApiToast(response);
       qc.invalidateQueries({ queryKey: ["appliedStudents"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentSuggestions"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentHistory"] });
       qc.invalidateQueries({ queryKey: ["examsByActivity"] });
       qc.invalidateQueries({ queryKey: ["examsByUser"] });
+    },
+    onError: (error: Error) => {
+      showApiToast({ success: false, message: error.message });
     },
   });
 };
@@ -137,14 +167,27 @@ export const useRejectAppliedStudent = () => {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
-      rejectAppliedStudents([id], reason),
-    onSuccess: () => {
+    mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
+      const response = await rejectAppliedStudents([id], reason);
+
+      if (!response?.success) {
+        throw new Error(
+          response?.message ?? "No se pudo completar la solicitud",
+        );
+      }
+
+      return response;
+    },
+    onSuccess: (response) => {
+      showApiToast(response);
       qc.invalidateQueries({ queryKey: ["appliedStudents"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentSuggestions"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentHistory"] });
       qc.invalidateQueries({ queryKey: ["examsByActivity"] });
       qc.invalidateQueries({ queryKey: ["examsByUser"] });
+    },
+    onError: (error: Error) => {
+      showApiToast({ success: false, message: error.message });
     },
   });
 };
@@ -209,12 +252,26 @@ export const useSaveExam = () => {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: saveExam,
-    onSuccess: () => {
+    mutationFn: async (data: Parameters<typeof saveExam>[0]) => {
+      const response = await saveExam(data);
+
+      if (!response?.success) {
+        throw new Error(
+          response?.message ?? "No se pudo completar la solicitud",
+        );
+      }
+
+      return response;
+    },
+    onSuccess: (response) => {
+      showApiToast(response);
       qc.invalidateQueries({ queryKey: ["appliedStudents"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentHistory"] });
       qc.invalidateQueries({ queryKey: ["examsByActivity"] });
       qc.invalidateQueries({ queryKey: ["examsByUser"] });
+    },
+    onError: (error: Error) => {
+      showApiToast({ success: false, message: error.message });
     },
   });
 };

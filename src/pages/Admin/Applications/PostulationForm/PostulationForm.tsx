@@ -218,14 +218,19 @@ export default function PostulationForm() {
 
   const handleSubmit = async () => {
     if (!nextExamId || !selectedMartialArtId || selectedStudentIds.size === 0) return;
-    await createPostulation({
-      activityId: nextExamId,
-      appliedStudents: [...selectedStudentIds].map((id) => ({
-        userId: id,
-        martialArtId: selectedMartialArtId,
-      })),
-    });
-    closeForm();
+
+    try {
+      await createPostulation({
+        activityId: nextExamId,
+        appliedStudents: [...selectedStudentIds].map((id) => ({
+          userId: id,
+          martialArtId: selectedMartialArtId,
+        })),
+      });
+      closeForm();
+    } catch {
+      // El toast de error lo muestra el helper de la mutación.
+    }
   };
 
   return (

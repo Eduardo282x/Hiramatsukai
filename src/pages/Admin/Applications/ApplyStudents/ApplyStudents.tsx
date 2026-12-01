@@ -282,9 +282,13 @@ export default function ApplyStudents({
       };
     });
 
-    await saveExam({ activityId: activeActivityId, exams });
-    setIsManagingResults(false);
-    setExamStatuses({});
+    try {
+      await saveExam({ activityId: activeActivityId, exams });
+      setIsManagingResults(false);
+      setExamStatuses({});
+    } catch {
+      // El toast de error lo muestra el helper de la mutación.
+    }
   };
 
   const canManageActiveExam = canManage && Boolean(activeExam);
