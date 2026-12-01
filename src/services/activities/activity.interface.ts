@@ -26,22 +26,31 @@ export interface Dojo {
   address: string;
 }
 
+export type AppliedStudentStatus = "PENDING" | "APPROVED" | "DECLINED";
+
+export interface IAppliedStudentUser {
+  id: number;
+  name: string;
+  lastName: string;
+  identification?: string;
+  username?: string;
+  profileImg?: string;
+}
+
 export interface IAppliedStudent {
   id: number;
   userId: number;
   martialArtId: number;
   activityId: number;
-  authorized?: boolean;
+  authorizedStatus: AppliedStudentStatus;
   rejectionReason?: string | null;
-  rejectedAt?: Date | null;
+  rejectedAt?: Date | string | null;
   userApplied?: number;
   userAuthorized?: number | null;
-  user: {
-    id: number;
-    name: string;
-    lastName: string;
-    profileImg?: string;
-  };
+  createdAt?: Date | string;
+  user: IAppliedStudentUser;
+  appliedBy?: IAppliedStudentUser | null;
+  authorizedBy?: IAppliedStudentUser | null;
   ranks: {
     id: number;
     belt: string;
@@ -58,16 +67,47 @@ export interface IAppliedStudent {
     belt: string;
     code: string;
     rank_name: string;
-  };
+  } | null;
   activity: {
     id: number;
     name: string;
     date: Date;
     description?: string;
   };
-  authorized?: boolean;
-  rejectedAt?: Date | string | null;
-  rejectionReason?: string | null;
+}
+
+export type AuditActionType =
+  | "CREATE"
+  | "UPDATE"
+  | "DELETE"
+  | "AUTHORIZE"
+  | "REJECT";
+
+export interface IAuditLog {
+  id: number;
+  entity: string;
+  entityId: number;
+  action: AuditActionType;
+  userId: number | null;
+  description: string;
+  before: unknown;
+  after: unknown;
+  metadata: {
+    activityId?: number;
+    from?: AppliedStudentStatus | null;
+    to?: AppliedStudentStatus | null;
+    reason?: string;
+    changedBy?: number;
+    rejectedBy?: number;
+    [key: string]: unknown;
+  } | null;
+  createdAt: string;
+  user: {
+    id: number;
+    name: string;
+    lastName: string;
+    username: string;
+  } | null;
 }
 
 export interface IActivityCreate { 

@@ -1,5 +1,5 @@
 import { getDataApi, postDataApi } from "../api";
-import { IActivity, IExam } from "./activity.interface";
+import { IActivity, IAuditLog, IExam } from "./activity.interface";
 import { getUserDataSafe } from "@/helpers/token";
 
 export interface ActivitiesFilter {
@@ -88,6 +88,15 @@ export const rejectAppliedStudents = async (ids: number[], reason: string) => {
     ids,
     reason,
   });
+};
+
+export const getAppliedStudentHistory = async (
+  id: number,
+): Promise<IAuditLog[]> => {
+  const response = await getDataApi(
+    `${studentsAsignedToExamUrl}/${id}/history`,
+  );
+  return response?.items ?? [];
 };
 
 // Exams History

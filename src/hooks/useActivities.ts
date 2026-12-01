@@ -7,6 +7,7 @@ import {
   createAppliedStudent,
   authorizeAppliedStudents,
   rejectAppliedStudents,
+  getAppliedStudentHistory,
   getPastExams,
   getExamsByActivity,
   getExamsByUser,
@@ -14,7 +15,11 @@ import {
   formatDateOnly,
 } from "@/services/activities/activity.service";
 import { useActivitiesStore } from "@/stores/activities.store";
-import { IActivity, IExam } from "@/services/activities/activity.interface";
+import {
+  IActivity,
+  IAuditLog,
+  IExam,
+} from "@/services/activities/activity.interface";
 
 const getActivitiesQueryKey = (filters: ActivitiesFilter) => [
   "activities",
@@ -121,6 +126,7 @@ export const useAuthorizeAppliedStudent = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["appliedStudents"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentSuggestions"] });
+      qc.invalidateQueries({ queryKey: ["appliedStudentHistory"] });
       qc.invalidateQueries({ queryKey: ["examsByActivity"] });
       qc.invalidateQueries({ queryKey: ["examsByUser"] });
     },
@@ -136,10 +142,25 @@ export const useRejectAppliedStudent = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["appliedStudents"] });
       qc.invalidateQueries({ queryKey: ["appliedStudentSuggestions"] });
+      qc.invalidateQueries({ queryKey: ["appliedStudentHistory"] });
       qc.invalidateQueries({ queryKey: ["examsByActivity"] });
       qc.invalidateQueries({ queryKey: ["examsByUser"] });
     },
   });
+};
+
+export const useAppliedStudentHistory = (applicationId: number | null) => {
+  const { data, isLoading } = useQuery<IAuditLog[]>({
+    queryKey: ["appliedStudentHistory", applicationId],
+    queryFn: () => getAppliedStudentHistory(applicationId!),
+    enabled: Boolean(applicationId),
+    staleTime: 1000 * 60,
+  });
+
+  return {
+    history: data ?? [],
+    isLoading,
+  };
 };
 
 // Exams History
@@ -191,6 +212,7 @@ export const useSaveExam = () => {
     mutationFn: saveExam,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["appliedStudents"] });
+      qc.invalidateQueries({ queryKey: ["appliedStudentHistory"] });
       qc.invalidateQueries({ queryKey: ["examsByActivity"] });
       qc.invalidateQueries({ queryKey: ["examsByUser"] });
     },

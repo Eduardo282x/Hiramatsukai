@@ -53,34 +53,34 @@ export default function Applications() {
         primaryChildren={
           <div className="mx-auto w-full   p-3 sm:p-4 md:p-6">
 
-            <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
-                <h1 className="text-2xl font-bold text-heading sm:text-3xl">Sistema de Postulaciones</h1>
-                <p className="mt-2 text-muted-foreground">
+                <h1 className="text-2xl font-bold text-heading sm:text-3xl">
+                  Sistema de Postulaciones
+                </h1>
+                <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">
                   Gestiona próximos exámenes y postulaciones
                 </p>
               </div>
 
-            </div>
-
-            {/* Tabs */}
-            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <TabsComponent
-                tabs={applicationsTabs}
-                activeTab={safeActiveTab}
-                onChange={setActiveTab}
-                className="w-full sm:max-w-3xl"
-              />
-              {activeTab === 'postulaciones' && !isStudent && (
-                <Button
-                  variant="default"
-                  className="h-11 w-full sm:h-10 sm:w-auto"
-                  onClick={() => openPostulationForm()}
-                >
-                  <Plus data-icon="inline-start" />
-                  Nueva Postulación
-                </Button>
-              )}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:justify-end">
+                <TabsComponent
+                  tabs={applicationsTabs}
+                  activeTab={safeActiveTab}
+                  onChange={setActiveTab}
+                  className="w-full sm:w-[420px]"
+                />
+                {activeTab === "postulaciones" && !isStudent && (
+                  <Button
+                    variant="default"
+                    className="h-11 w-full sm:h-10 sm:w-auto"
+                    onClick={() => openPostulationForm()}
+                  >
+                    <Plus data-icon="inline-start" />
+                    Nueva Postulación
+                  </Button>
+                )}
+              </div>
             </div>
 
             {/* Contenido según pestaña */}
